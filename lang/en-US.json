@@ -41,11 +41,12 @@
     "Tip_ErrJson": "JSON Data Error",
     
     "Tip_ErrPWD": "Password Error",
+    "Tip_NilClear": "Leave empty to clear",
 
 
 
     "Title_New": "New",
-    "Title_ReCateName": "Enter New Category Name",
+    "Title_EditCate": "Edit Category - {0}",
     "Title_Edit": "Edit - {0}",
     "Title_EditUrl": "Edit URL - {0}",
     "Title_EditAppx": "Edit Appx - {0}",
@@ -54,9 +55,6 @@
     "Title_EditScript": "Edit Script - {0}",
     "Title_EditBuiltIn": "Edit Built-in Item - {0}",
     "Title_AddBuiltIn": "Add Built-in Item",
-    "Title_SetPWD": "Set Password",
-    "Title_InputPWDOld": "Enter Old Password",
-    "Title_InputPWDNew": "Enter New Password (Leave blank to clear)",
 
 
     
@@ -86,6 +84,7 @@
     "Btn_CustomSoftware": "CustomSoft",
     "Btn_OpenThemeEditor": "Theme Editor",
     "Btn_ParamVariable": "ParamVar",
+    "Btn_GetExt": "Get Maye Nano Extensions",
 
 
 
@@ -119,6 +118,7 @@
     "Menu_BuildInfo": "Build Info",
     "Menu_Update": "Check for Updates",
     "Menu_Doc": "Documentation",
+    "Menu_ScriptStore": "Script Store",
     "Menu_Help": "Help",
     "Menu_Set": "Settings",
     "Menu_Exit": "Exit",
@@ -141,14 +141,10 @@
     "Menu_Sort_Free": "Free",
     "Menu_Sort_Name": "Name",
     "Menu_Sort_Type": "Type",
-    "Menu_Sort_RunCount": "Open Count",
-    "Menu_Sort_Create": "Creation Time",
-    "Menu_Sort_LastRun": "Last Run Time",
-    "Menu_Sort_LastEdit": "Last Edit Time",
     "Menu_Increment": "Ascending",
     "Menu_Decrement": "Descending",
     "Menu_ExcludeSearch": "Exclude Search",
-    "Menu_PWD": "Password",
+    "Menu_FixedCate": "Pin Category",
     "Menu_ReName": "Rename",
     "Menu_DelC": "Delete",
 
@@ -163,6 +159,8 @@
     "Menu_AddBI": "Built-in",
     "Menu_RunAll": "Run All",
     "Menu_DownIcoAll": "Download All Link Icons",
+    "Menu_MultSele": "Multiple Selection",
+    "Menu_MultSeleExit": "Exit Multiple Selection",
     "Menu_DelitemAll": "Delete All Items",
 
     "Menu_GotoItem": "Goto Item Location",
@@ -232,7 +230,7 @@
 
 
 
-    
+    "STR_Enable":                   "Enable",
     "STR_Name":                     "Name",
     "STR_Target":                   "Target",
     "STR_StartDir":                 "Start In",
@@ -240,7 +238,12 @@
     "STR_Param":                    "Param",
     "STR_RunAsAdmin":               "Run as administrator",
     "STR_HotKey":                   "Hotkey",
-    "STR_InputMode":                "Input Mode",
+    "STR_HotKeyMode_Normal":        "Normal Mode",
+    "STR_HotKeyMode_Input":         "Input Mode",
+    "STR_HotKeyMode_Gesture":       "Gesture Mode",
+    "STR_DrawGesture":              "Draw gesture anywhere",
+    "STR_CurGesture":               "Current Gesture",
+    "STR_ClickSetGesture":          "Click to set gesture",
     "STR_MatchRange":               "Match Range",
     "STR_Remark":                   "Remarks",
     "STR_ProcessPriority":          "Process Priority",
@@ -264,6 +267,9 @@
     "STR_Type":                     "Type",
     "STR_TaskConf":                 "Task Config",
     "STR_TaskList":                 "Task List",
+    "STR_SetPwd":                   "Set Password",
+    "STR_OldPwd":                   "Old Password",
+    "STR_NewPwd":                   "New Password",
 
     "STR_Pattern":                  "Mode",
     "STR_ParamConf":                "Parameter Config",
@@ -305,6 +311,13 @@
     "STR_NextRunTime":              "Next Execution Time",
     "STR_Expression":               "Expression",
     "STR_InvalidExpression":        "Invalid expression combination",
+
+    "STR_TimeCreate":               "Creation Time",
+    "STR_TimeLastRun":              "Last Run Time",
+    "STR_TimeLastEdit":             "Last Edit Time",
+
+    "STR_MouseGesture":             "Mouse Gesture",
+    "STR_Other":                    "Other",
 
     
     "STR_00001": "Keyword Restriction (Supports \"*\" and \"?\" wildcards; multiple keywords separated by \";\")",
@@ -415,6 +428,7 @@
     "SSTR_000118": "Title Bar Buttons",
     "SSTR_000119": "Boost",
     "SSTR_000120": "Deboost",
+    "SSTR_000121": "Tooltip",
 
     "SSTR_010001": "Language",
     "SSTR_010002": "Run on startup",
@@ -490,12 +504,23 @@
     "SSTR_010073": "ItemType-Sctipt",
     "SSTR_010074": "Close Search Page After Main Window Is Closed",
     "SSTR_010075": "Hide Main Window After Running Project",
-    "SSTR_010076": "Search Page After Running Project",
+    "SSTR_010076": "Close Search Page After Running Project",
     "SSTR_010077": "Smooth Input",
     "SSTR_010078": "Search Delay Time",
     "SSTR_010079": "Run Search Result with Alt + Number Keys",
     "SSTR_010080": "Open Explorer Menu with Shift + Right Click",
     "SSTR_010081": "Regular Expression",
+    "SSTR_010082": "Window Rounded Corners",
+    "SSTR_010083": "Run All in Virtual Folder",
+    "SSTR_010084": "Custom Scale",
+    "SSTR_010085": "Display operation prompts",
+    "SSTR_010086": "Ignore keys",
+    "SSTR_010087": "Track Width",
+    "SSTR_010088": "Track Color",
+    "SSTR_010089": "Prompt Background Color",
+    "SSTR_010090": "Prompt Text Color",
+    "SSTR_010091": "Minimum Startup Distance",
+    "SSTR_010092": "Activate Gesture Execution Window",
 
     "ST_000001": "Do Not Disturb mode with lower priority than the tray menu",
     "ST_000002": "Maximizes prevention from being covered by other programs to ensure availability",
@@ -519,9 +544,12 @@
     "ST_000020": "Set Background Image Layer [Click to view documentation]",
     "ST_000021": "Wait for more input before searching to reduce load on result loading",
     "ST_000022": "Wait time after input stops before showing results, recommended: 150-300",
+    "ST_000023": "Applies to: Hotkeys, Scripts, Task Scheduler",
+    "ST_000024": "Custom global scale ratio, this feature disables auto-scaling",
 
     "ST_010001": "Official Plugins",
     "ST_010002": "Plugin Type: Search",
+    "ST_010006": "Plugin Type: Other",
     "ST_010003": "Appears in global results",
     "ST_010004": "Key Count",
     "ST_010005": "Regex Match Key",
@@ -583,6 +611,10 @@
     "SI_000054": "Stretch",
     "SI_000055": "Tile",
     "SI_000056": "No Repeat",
+    "SI_000057": "Let the system decide",
+    "SI_000058": "No rounded corners",
+    "SI_000059": "Rounded corners",
+    "SI_000060": "Small rounded corners",
 
     "__END": ""
 }

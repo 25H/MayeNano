@@ -41,10 +41,11 @@
     "Tip_ErrJson": "Json 数据错误",
     
     "Tip_ErrPWD": "密码错误",
+    "Tip_NilClear": "为空则清除",
 
 
     "Title_New": "新建",
-    "Title_ReCateName": "请输入新分类名称",
+    "Title_EditCate": "编辑分类 - {0}",
     "Title_Edit": "编辑 - {0}",
     "Title_EditUrl": "编辑Url - {0}",
     "Title_EditAppx": "编辑Appx - {0}",
@@ -53,9 +54,6 @@
     "Title_EditScript": "编辑脚本 - {0}",
     "Title_EditBuiltIn": "编辑内置项目 - {0}",
     "Title_AddBuiltIn": "添加内置项目",
-    "Title_SetPWD": "设置密码",
-    "Title_InputPWDOld": "输入旧密码",
-    "Title_InputPWDNew": "输入新密码(为空则清除)",
 
     
 
@@ -84,7 +82,7 @@
     "Btn_CustomSoftware": "软件定制",
     "Btn_OpenThemeEditor": "主题编辑器",
     "Btn_ParamVariable": "参数变量",
-
+    "Btn_GetExt": "获取 Maye Nano 扩展",
 
 
 
@@ -117,6 +115,7 @@
     "Menu_BuildInfo": "构建信息",
     "Menu_Update": "检查更新",
     "Menu_Doc": "文档",
+    "Menu_ScriptStore": "Script 市场",
     "Menu_Help": "帮助",
     "Menu_Set": "设置",
     "Menu_Exit": "退出",
@@ -139,14 +138,10 @@
     "Menu_Sort_Free": "自由",
     "Menu_Sort_Name": "名称",
     "Menu_Sort_Type": "类型",
-    "Menu_Sort_RunCount": "打开次数",
-    "Menu_Sort_create": "创建时间",
-    "Menu_Sort_lastRun": "上次运行时间",
-    "Menu_Sort_lastEdit": "上次编辑时间",
     "Menu_Increment": "递增",
     "Menu_Decrement": "递减",
     "Menu_ExcludeSearch": "排除搜索",
-    "Menu_PWD": "密码",
+    "Menu_FixedCate": "固定分类",
     "Menu_ReName": "重命名",
     "Menu_DelC": "删除",
 
@@ -161,6 +156,8 @@
     "Menu_AddBI": "内置项目",
     "Menu_RunAll": "运行全部",
     "Menu_DownIcoAll": "下载所有链接图标",
+    "Menu_MultSele": "批量操作",
+    "Menu_MultSeleExit": "退出批量操作",
     "Menu_DelitemAll": "删除全部项目",
 
     "Menu_GotoItem": "转到项目所在位置",
@@ -230,7 +227,7 @@
 
 
 
-    
+    "STR_Enable":                   "启用",
     "STR_Name":                     "名称",
     "STR_Target":                   "目标",
     "STR_StartDir":                 "起始位置",
@@ -238,7 +235,12 @@
     "STR_Param":                    "参数",
     "STR_RunAsAdmin":               "以管理员权限运行",
     "STR_HotKey":                   "快捷键",
-    "STR_InputMode":                "输入模式",
+    "STR_HotKeyMode_Normal":        "常规模式",
+    "STR_HotKeyMode_Input":         "输入模式",
+    "STR_HotKeyMode_Gesture":       "手势模式",
+    "STR_DrawGesture":              "在任意位置绘制手势",
+    "STR_CurGesture":               "当前手势",
+    "STR_ClickSetGesture":          "点击设置手势",
     "STR_MatchRange":               "匹配范围",
     "STR_Remark":                   "备注",
     "STR_ProcessPriority":          "进程优先级",
@@ -262,6 +264,9 @@
     "STR_Type":                     "类型",
     "STR_TaskConf":                 "任务配置",
     "STR_TaskList":                 "任务列表",
+    "STR_SetPwd":                   "设置密码",
+    "STR_OldPwd":                   "旧密码",
+    "STR_NewPwd":                   "新密码",
 
     "STR_Pattern":                  "模式",
     "STR_ParamConf":                "参数配置",
@@ -303,6 +308,14 @@
     "STR_NextRunTime":              "下次执行时间",
     "STR_Expression":               "表达式",
     "STR_InvalidExpression":        "不支持当前的符号组合",
+
+    "STR_TimeCreate":               "创建时间",
+    "STR_TimeLastRun":              "上次运行时间",
+    "STR_TimeLastEdit":             "上次编辑时间",
+
+    "STR_MouseGesture":             "鼠标手势",
+    "STR_Other":                    "其他",
+
 
     "STR_00001": "关键词限定 (支持 \"*\" 与 \"?\" 通配符，多个可用 \";\" 分隔)",
 
@@ -412,6 +425,7 @@
     "SSTR_000118": "标题栏按钮",
     "SSTR_000119": "加权",
     "SSTR_000120": "降权",
+    "SSTR_000121": "提示组件",
 
 
     "SSTR_010001": "语言",
@@ -488,12 +502,23 @@
     "SSTR_010073": "项目类型-Sctipt",
     "SSTR_010074": "主窗口关闭后隐藏搜索页",
     "SSTR_010075": "运行项目后隐藏主窗口",
-    "SSTR_010076": "运行项目后搜索页",
+    "SSTR_010076": "运行项目后关闭搜索页",
     "SSTR_010077": "输入平滑",
     "SSTR_010078": "搜索延迟时间",
     "SSTR_010079": "Alt + 数字键运行搜索结果",
     "SSTR_010080": "Shift + 右键打开资源管理器菜单",
     "SSTR_010081": "正则表达式",
+    "SSTR_010082": "窗口圆角",
+    "SSTR_010083": "虚拟文件夹运行全部",
+    "SSTR_010084": "自定义缩放",
+    "SSTR_010085": "显示操作提示",
+    "SSTR_010086": "忽略键",
+    "SSTR_010087": "轨迹宽度",
+    "SSTR_010088": "轨迹颜色",
+    "SSTR_010089": "提示背景颜色",
+    "SSTR_010090": "提示文本颜色",
+    "SSTR_010091": "最小启动距离",
+    "SSTR_010092": "激活手势执行窗口",
 
     "ST_000001": "优先级低于托盘菜单的勿扰模式",
     "ST_000002": "最大程度防止被其他程序覆盖，保证其可用性",
@@ -517,9 +542,12 @@
     "ST_000020": "设置背景图片图层 [点击查看文档]",
     "ST_000021": "在搜索前等待更多输入，以减少加载结果的负载",
     "ST_000022": "在输入停止后显示结果之前等待时间，推荐: 150-300",
+    "ST_000023": "适用于：快捷键、脚本、任务计划",
+    "ST_000024": "自定义全局缩放比，此功能会禁用自动调整缩放",
 
     "ST_010001": "官方插件",
     "ST_010002": "插件类型：搜索",
+    "ST_010006": "插件类型：其他",
     "ST_010003": "出现在全局结果内",
     "ST_010004": "Key 数量",
     "ST_010005": "正则匹配 Key",
@@ -581,7 +609,10 @@
     "SI_000054": "缩放",
     "SI_000055": "平铺",
     "SI_000056": "不重复",
-
+    "SI_000057": "让系统决定",
+    "SI_000058": "不使用圆角",
+    "SI_000059": "圆角",
+    "SI_000060": "小圆角",
 
     "__END": ""
 }
