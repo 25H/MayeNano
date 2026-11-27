@@ -3,7 +3,10 @@
 #include <deque>
 #include <vector>
 #include <string>
+#include <format>
 #include <iostream>
+
+#include <windows.h>
 
 
 
@@ -34,6 +37,22 @@ void _MN_Search_Free_Callback() {
     search_clean();
 }
 
+int _MN_Search_ItemAction_FN(const char* val, const char* searchText) {
+    
+    MessageBoxA(
+        0,
+        std::format(
+            "val: {}\nsearchText: {}",
+            val,
+            searchText
+        ).c_str(),
+        "",
+        0);
+
+    //return True;// 阻止关闭主窗口与搜索页面
+    return Null;// 执行默认后续动作
+}
+
 // 关键词变更
 mn::SEARCH_RESULT_LIST _MN_Search_Callback(const char* prefix, const char* key, const char* key_low) {
 
@@ -50,23 +69,33 @@ mn::SEARCH_RESULT_LIST _MN_Search_Callback(const char* prefix, const char* key, 
     --a.boost;
     search_results.emplace_back(a);
 
-    a.action = mn::code::searchItemAction::Nil;
-
     // MayeNano版本号
     a.name = "GetVersion";
     a.nameSub = ssp(mn::Api::GetVersion());
+    a.action = mn::code::searchItemAction::Nil;
     --a.boost;
     search_results.emplace_back(a);
 
     // 自身Id
     a.name = "GetSelfId";
     a.nameSub = ssp(mn::Api::GetSelfId());
+    a.action = mn::code::searchItemAction::Nil;
     --a.boost;
     search_results.emplace_back(a);
 
     // 自身目录
     a.name = "GetSelfDir";
     a.nameSub = ssp(mn::Api::GetSelfDir());
+    a.action = mn::code::searchItemAction::Nil;
+    --a.boost;
+    search_results.emplace_back(a);
+
+    // 自定义函数
+    a.name = "CallFn";
+    a.nameSub = "调用自定义函数";
+    a.action = mn::code::searchItemAction::Fn;
+    a.param_0 = "demo-call-fn";
+    a.param_1 = _MN_Search_ItemAction_FN;
     --a.boost;
     search_results.emplace_back(a);
 
@@ -132,7 +161,7 @@ mn::_MN_RESULT _MN_Notify(unsigned int msg, void* param1, void* param2) {
         }
         
         // 插件事件-搜索-初始化，插件类型为 mn::code::type::Search 时，触发此事件，并要求设置callback触发条件信息
-        case mn::code::notify::Search_Init:
+        case mn::code::notify::InitType_Search:
         {
             auto info = (mn::_SEARCH_INFO*)param1;
 
@@ -146,6 +175,7 @@ mn::_MN_RESULT _MN_Notify(unsigned int msg, void* param1, void* param2) {
             info->regex = Null;
             info->fn = _MN_Search_Callback;
             info->fn_free = _MN_Search_Free_Callback;
+
 
             return True;
         }
