@@ -6,12 +6,13 @@
 #include <format>
 #include <iostream>
 
-#include <windows.h>
-
 
 
 
 std::vector<mn::SEARCH_RESULT_ITEM> search_results;
+
+std::vector<mn::MENU_ITEM> menu_item;
+mn::MENU_ITEM_LIST menu_list;
 
 std::deque<std::string> search_string_pool;// 字符串池
 const char* ssp(const std::string& s) {
@@ -37,6 +38,7 @@ void _MN_Search_Free_Callback() {
     search_clean();
 }
 
+// 搜索ItemAction(执行自定义函数)
 int _MN_Search_ItemAction_FN(const char* val, const char* searchText) {
     
     MessageBoxA(
@@ -46,11 +48,32 @@ int _MN_Search_ItemAction_FN(const char* val, const char* searchText) {
             val,
             searchText
         ).c_str(),
-        "",
-        0);
+        "", 0);
 
     //return True;// 阻止关闭主窗口与搜索页面
     return Null;// 执行默认后续动作
+}
+int _MN_Search_ItemAction_InputBox(const char* val, const char* searchText) {
+
+    mn::Api::INPUT_BOXW ib;
+    ib.title = L"inputBox:",
+    ib.msg = L"test";
+    ib.initialText = L"def";
+    ib.hwnd_parent = -1;
+
+    std::wstring str(100, L'\0');
+    bool b = mn::Api::InputBoxW(&ib, str.data(), str.size());
+    
+    MessageBoxW(
+        0,
+        std::format(
+            L"in: {}\ntext: {}",
+            (b ? L"true" : L"false"),
+            str
+        ).c_str(),
+        L"", 0);
+
+    return True;
 }
 
 // 关键词变更
@@ -99,6 +122,15 @@ mn::SEARCH_RESULT_LIST _MN_Search_Callback(const char* prefix, const char* key, 
     --a.boost;
     search_results.emplace_back(a);
 
+    // 自定义函数
+    a.name = "CallFn";
+    a.nameSub = "显示一个输入框";
+    a.action = mn::code::searchItemAction::Fn;
+    a.param_0 = "";
+    a.param_1 = _MN_Search_ItemAction_InputBox;
+    --a.boost;
+    search_results.emplace_back(a);
+
 
     // 填充一点测试数据
     for (size_t i = 0; i < 100; i++) {
@@ -124,9 +156,34 @@ mn::SEARCH_RESULT_LIST _MN_Search_Callback(const char* prefix, const char* key, 
 }
 
 
+// 点击菜单项目时的回调
+void _MN_Menu_Item_Callback(void* param_0, void* param_1, void* param_2) {
+
+    switch (mn::code::menuType((unsigned int)param_0)) {
+
+        case mn::code::menuType::Item:
+        case mn::code::menuType::Top:
+        case mn::code::menuType::TopQuick:
+        {
+            if (param_1) {
+                mn::MENU_ITEM* item = (mn::MENU_ITEM*)param_1;
+                MessageBoxA(
+                    0,
+                    std::format(
+                        "id: {}\nname: {}",
+                        item->id,
+                        item->name
+                    ).c_str(),
+                    "", 0);
+            }
+            break;
+        }
+    }
+}
+
 
 // 此函数用作事件通知
-mn::_MN_RESULT _MN_Notify(unsigned int msg, void* param1, void* param2) {
+mn::_MN_RESULT _MN_Notify(mn::code::notify msg, void* param1, void* param2) {
     
     switch (msg) {
         
@@ -159,6 +216,7 @@ mn::_MN_RESULT _MN_Notify(unsigned int msg, void* param1, void* param2) {
         {
             return Null;
         }
+
         
         // 插件事件-搜索-初始化，插件类型为 mn::code::type::Search 时，触发此事件，并要求设置callback触发条件信息
         case mn::code::notify::InitType_Search:
@@ -180,6 +238,120 @@ mn::_MN_RESULT _MN_Notify(unsigned int msg, void* param1, void* param2) {
             return True;
         }
         
+
+
+        // 插件事件-菜单-释放上次创建时的缓存数据，触发此事件
+        case mn::code::notify::Menu_Item_Free:
+        {
+            menu_item.clear();
+            menu_list = {};
+            return Null;
+        }
+
+        // 插件事件-菜单-创建时，触发此事件
+        case mn::code::notify::Menu_Item_Create:
+        {
+           
+            bool isAppend = false;
+
+            mn::PFN_MENU_ITEM_CALLBACK* fn = (mn::PFN_MENU_ITEM_CALLBACK*)_MN_Menu_Item_Callback;
+
+            switch (mn::code::menuType((unsigned int)param1)) {
+
+                // 添加到项目菜单
+                case mn::code::menuType::Item:
+                {
+                    mn::ITEM item = *(mn::ITEM*)param2;
+
+
+                    mn::MENU_ITEM mitem{};
+                    mitem.id = 100;
+                    mitem.name = "name-1";
+                    mitem.fn = fn;
+                    menu_item.emplace_back(mitem);
+
+                    mitem = {};
+                    mitem.id = 101;
+                    mitem.name = "name-2";
+                    mitem.fn = fn;
+                    menu_item.emplace_back(mitem);
+
+                    mitem = {};
+                    mitem.id = 102;
+                    mitem.name = "name-3";
+                    mitem.selected = true;
+                    mitem.enabled = false;
+                    mitem.fn = fn;
+                    menu_item.emplace_back(mitem);
+
+                    mitem = {};
+                    mitem.id = 103;
+                    mitem.name = "name-4";
+                    mitem.selected = true;
+                    mitem.fn = fn;
+                    menu_item.emplace_back(mitem);
+
+                    isAppend = true;
+                    break;
+
+                }
+
+                // 添加到顶部主菜单
+                case mn::code::menuType::Top:
+                {
+                    mn::MENU_ITEM mitem{};
+                    mitem.id = 104;
+                    mitem.name = "name-5";
+                    mitem.fn = fn;
+                    menu_item.emplace_back(mitem);
+
+                    isAppend = true;
+                    break;
+                }
+                // 添加到顶部主菜单
+                case mn::code::menuType::TopQuick:
+                {
+                    mn::MENU_ITEM mitem{};
+                    mitem.id = 105;
+                    mitem.name = "name-6";
+                    mitem.fn = fn;
+                    menu_item.emplace_back(mitem);
+
+                    isAppend = true;
+                    break;
+                }
+
+                // 添加到顶部主菜单
+                case mn::code::menuType::Search:
+                {
+                    mn::MENU_ITEM mitem{};
+                    mitem.id = 106;
+                    mitem.name = "name-7";
+                    mitem.fn = fn;
+                    menu_item.emplace_back(mitem);
+
+                    isAppend = true;
+                    break;
+                }
+
+            }
+
+
+            if (isAppend) {
+
+                menu_list = {
+                    .items = menu_item.data(),
+                    .count = (unsigned int)menu_item.size()
+                };
+
+                return (mn::_MN_RESULT)&menu_list;
+            }
+
+
+            return Null;
+        }
+
+
 
     }
 
