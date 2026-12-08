@@ -1,22 +1,29 @@
 /**
-  * MayeNano minimum version:   7.1.x.x
-  * Last modified time:         2026-11-27 16:45
-  * 
-  * 
-  * [字符编码]
-  * 所有可见字符串编码必须为 UTF-8
-  * 
-  * 
-  * [内存与生命周期约定]
-  * 所有数据均由插件持有 MayeNano 仅 Copy 不会主动释放该内存。
-  * 要求释放前必须保持有效。
-  * 
-  * 
-  * [线程]
-  * callback均来自主线程。
-  * API除非明确标识非线程安全，均可多线程调用
-  * 
-  * 
+ * 
+ * MayeNano minimum version:   7.1.x.x
+ * C++ minimum version:        C++17
+ * Architecture requirement:   x64 (64-bit)
+ * Recommended compiler:       MSVC v143 or later
+ * 
+ * 
+ * [字符编码]
+ * 所有可见字符串编码必须为 UTF-8
+ * 
+ * 
+ * [内存与生命周期约定]
+ * 所有数据均由插件持有 MayeNano 仅 Copy 不会主动释放该内存。
+ * 要求释放前必须保持有效。
+ * 
+ * 
+ * [线程]
+ * callback均来自主线程。
+ * API除非明确标识非线程安全，均可多线程调用
+ * 
+ * 
+ * [插件类型]
+ * 为避免影响整体性能及稳定性，插件必须严格遵循预定义的插件类型(mn::code::type::***)，不得随意指定或使用不符合规范的类型。
+ * 
+ * 
 **/
 
 #ifndef __SDK_MN_HPP__
@@ -24,6 +31,9 @@
 
 
 #include <string>
+#include <algorithm>
+#include <cstdint>
+#include <cstddef>
 
 #ifndef MN_SDK_VERSION
 #define MN_SDK_VERSION  2    // SDK版本
@@ -106,7 +116,6 @@ namespace mn {
             //         param2: Null
             //         return: 应返回 True
             InitType_Search = 5000,
-            Search_Init         = 5000,     // 此名称未来会删除，请使用InitType_Search
 
             // 插件事件-插件类型-初始化-其他，插件类型为 mn::code::type::Other 时，触发此事件
             // (min_ver: 7.1)
@@ -116,12 +125,17 @@ namespace mn {
             InitType_Other = 5999,
 
 
-
-
+            
             // 插件事件-菜单-创建时，触发此事件
             // (min_ver: 7.2)
             //         param1: mn::code::menuType::***
-            //         param2: 数据根据 mn::code::menuType::*** 而定 
+            //         param2: 
+            //              mn::code::menuType::Cate        : [ param2: unsigned int 当前分类ID ]   (min_ver: 7.3)
+            //              mn::code::menuType::Item        : [ param2: unsigned int 当前项目ID ]
+            //              mn::code::menuType::Search      : [ param2: unsigned int 当前项目ID ]
+            //              mn::code::menuType::Top         : [ param2: Null ]
+            //              mn::code::menuType::TopQuick    : [ param2: Null ]
+            // 
             //         return: 设置菜单条目应返回 MENU_ITEM_LIST，未设置返回 Null
             Menu_Item_Create = 6000,
             
@@ -172,23 +186,44 @@ namespace mn {
 
         // API 操作码
         enum class api : unsigned int {
-            Nil             = 0,        // 未定义 (该操作码无任何功能)
+            Nil                     = 0,        // 未定义 (该操作码无任何功能)
 
-            GetVersion      = 50,       // 获取 Maye Nano 版本号
-            GetVersion2     = 51,       // 获取 Maye Nano 版本号，返回结构体   (min_ver: 7.2)
-            GetSelfId       = 100,      // 获取自身ID
-            GetSelfDir      = 110,      // 获取自身目录
+            MemCreate               = 5,        // 申请内存
+            MemFree                 = 6,        // 释放内存
 
-            SetCfgItem      = 210,      // 写配置项
-            GetCfgItem      = 211,      // 读配置项
+            GetHwndMain             = 10,       // 获取主窗口句柄   (min_ver: 7.3)
 
-            OpenWindow      = 300,      // 打开指定窗口(mn::code::openWin::***) - [非线程安全]     (min_ver: 7.1)
-            LoadTheme       = 310,      // 加载主题文件(仅加载,不保存到配置文件) - [非线程安全]    (min_ver: 7.1)
-            LoadLang        = 311,      // 加载语言文件(仅加载,不保存到配置文件) - [非线程安全]    (min_ver: 7.1)
+            GetVersion              = 50,       // 获取 Maye Nano 版本号
+            GetVersion2             = 51,       // 获取 Maye Nano 版本号，返回结构体   (min_ver: 7.2)
+            GetSelfId               = 100,      // 获取自身ID
+            GetSelfDir              = 110,      // 获取自身目录
 
-            InputBoxA       = 400,      // 弹出输入框   (min_ver: 7.1)
-            InputBoxW       = 401,      // 弹出输入框   (min_ver: 7.1)
-            InputBoxU8      = 402,      // 弹出输入框   (min_ver: 7.1)
+            SetCfgItem              = 210,      // 写配置项
+            GetCfgItem              = 211,      // 读配置项
+
+            OpenWindow              = 300,      // 打开指定窗口(mn::code::openWin::***) - [非线程安全]     (min_ver: 7.1)
+            LoadTheme               = 310,      // 加载主题文件(仅加载,不保存到配置文件) - [非线程安全]    (min_ver: 7.1)
+            LoadLang                = 311,      // 加载语言文件(仅加载,不保存到配置文件) - [非线程安全]    (min_ver: 7.1)
+
+            AddCate                 = 350,      // 添加分类                                                           - [非线程安全]   (min_ver: 7.3)
+            AddItem                 = 351,      // 添加项目                                                           - [非线程安全]   (min_ver: 7.3)
+            DelCate                 = 352,      // 删除分类 (删除分类，同时删除其下的所有项目)                        - [非线程安全]   (min_ver: 7.3)
+            DelItem                 = 353,      // 删除项目 (如果是虚拟目录，则删除虚拟目录与虚拟目录下的所有子项)    - [非线程安全]   (min_ver: 7.3)
+            EditCate                = 354,      // 编辑分类                                                           - [非线程安全]   (min_ver: 7.3)
+            EditItem                = 355,      // 编辑项目                                                           - [非线程安全]   (min_ver: 7.3)
+            GetCate                 = 356,      // 获取分类                                                           - [非线程安全]   (min_ver: 7.3)
+            GetItem                 = 357,      // 获取项目                                                           - [非线程安全]   (min_ver: 7.3)
+            GetCateList             = 358,      // 获取分类列表                                                       - [非线程安全]   (min_ver: 7.3)
+            GetItemList             = 359,      // 获取项目列表                                                       - [非线程安全]   (min_ver: 7.3)
+
+            GetCurCateId            = 360,      // 获取当前分类ID                                                     - [非线程安全]   (min_ver: 7.3)
+            GetCurVirtualFolderId   = 361,      // 获取当前虚拟目录ID                                                 - [非线程安全]   (min_ver: 7.3)
+
+            RunItem                 = 365,      // 运行项目                                                           - [非线程安全]   (min_ver: 7.3)
+
+            InputBoxA               = 400,      // 弹出输入框   (min_ver: 7.3)
+            InputBoxW               = 401,      // 弹出输入框   (min_ver: 7.3)
+            InputBoxU8              = 402,      // 弹出输入框   (min_ver: 7.3)
         };
         
 
@@ -204,12 +239,13 @@ namespace mn {
         
         // 菜单类型 (min_ver: 7.2)
         enum class menuType : unsigned int {
-            Nil         = 0,            // 未定义           [ param2: Null ]
-            Item        = 101,          // 项目菜单         [ param2: 指向 mn::ITEM 的指针(只读) ]
-            Search      = 105,          // 搜索结果项目菜单 [ param2: 指向 mn::ITEM 的指针(只读) ]
+            Nil         = 0,            // 未定义
+            Cate        = 100,          // 分类菜单   (min_ver: 7.3)
+            Item        = 101,          // 项目菜单
+            Search      = 105,          // 搜索结果项目菜单
 
-            Top         = 110,          // 顶部主菜单       [ param2: Null ]
-            TopQuick    = 111,          // 顶部快速设置单   [ param2: Null ]
+            Top         = 110,          // 顶部主菜单
+            TopQuick    = 111,          // 顶部快速设置菜单
         };
         
 
@@ -235,6 +271,7 @@ namespace mn {
 
 
     }
+    
     
     
 
@@ -347,27 +384,88 @@ namespace mn {
     };
 
 
+    // Item Flags (min_ver: 7.3)
+    enum ITEM_FLAGS {
+        None = 0,
+        RunType_Admin = 1 << 1,		// 以管理员权限运行
+        RunType_Mini = 1 << 2,		// ..
+        RunType_Free = 1 << 3,		// ..
+        RunType_Hide = 1 << 4,		// ..
+
+        Priority_1 = 1 << 6,		// 进程优先级-高于正常
+        Priority_2 = 1 << 7,		// 进程优先级-高
+        Priority_3 = 1 << 8,		// 进程优先级-实时
+        Priority_4 = 1 << 9,		// 进程优先级-低于正常
+        Priority_5 = 1 << 10,		// 进程优先级-低
+
+        KeyInput = 1 << 12,		    // 热键是否为输入模式
+        MouseGesture = 1 << 13,	    // 热键是否为鼠标手势模式
+
+        KeyRange_0 = 1 << 15,		// 热键生效范围-全局应用
+        KeyRange_1 = 1 << 16,		// 热键生效范围-顶级窗口标题
+        KeyRange_2 = 1 << 17,		// 热键生效范围-父窗口标题
+        KeyRange_3 = 1 << 18,		// 热键生效范围-窗口标题
+        KeyRange_4 = 1 << 19,		// 热键生效范围-顶级窗口类名
+        KeyRange_5 = 1 << 20,		// 热键生效范围-父窗口类名
+        KeyRange_6 = 1 << 21,		// 热键生效范围-窗口类名
+        KeyRange_7 = 1 << 22,		// 热键生效范围-文件名
+        KeyRange_8 = 1 << 23,		// 热键生效范围-路径
+
+        TypeNull = 1 << 25,		    // 类型-空白(用于占位的)
+        TypeTitle = 1 << 26,		// 类型-小标题(子分类)
+        TypeScript = 1 << 27,		// 类型-脚本，脚本数据储存到 Item->uri
+        TypeUrl = 1 << 28,		    // 类型-URL
+        TypeAppx = 1 << 29,		    // 类型-Appx
+        TypeFolder = 1 << 30,		// 类型-文件夹(虚拟目录)
+
+    };
+
+
+    // CATE (min_ver: 7.3)
+    struct CATE {
+        unsigned int    id;		    // ID
+        
+        unsigned int	order;	    // 排序
+        unsigned int    flags;	    // 
+
+        const char*     name;	    // 名称
+
+        // 视图
+        struct {
+            unsigned short list;	// 列表类型，val: 0=使用全局设置; 1=图标; 2=列表; 3=平铺(多列);
+            unsigned short size;	// 尺寸，val: 0=使用全局设置; 1=中等; 2=小图标; 3=大图标;
+            unsigned short name;	// 名称显示(仅限图标)，val: 0=使用全局设置; 1=一行; 2=不显示名称; 3=两行; 4=三行;
+        } view;
+        
+        // 排序方式
+        struct {
+            unsigned short type;    // 排序类型，val: 0=自由(默认); 1=名称; 2=类型; 3=打开次数; 4=创建时间; 5=上次运行时间; 6=上次编辑时间;
+            bool desc;              // 是否为降序，false=升序，true=降序
+        } sort;
+
+    };
+
     // Item (min_ver: 7.2)
     struct ITEM {
         unsigned int	idCate;			// ID-分类
         unsigned int    idParent;       // 父级ID(用于虚拟目录，值对应项目ID，顶级为0)
         unsigned int	id;				// ID
 
-        unsigned int	flags;			// ItemFlags_
+        unsigned int	flags;			// ITEM_FLAGS
 
         unsigned int	order;			// 排序
         unsigned int	runCount;		// 启动次数
 
-        const char* key;		// 热键
-        const char* keyRange;	// 热键生效范围
+        const char*     key;		    // 热键
+        const char*     keyRange;	    // 热键生效范围
 
-        const char* name;		// 名称
-        const char* uri;		// 位置/链接，也可能是"脚本数据"通过 ItemFlags_TypeScript 判断。
-        const char* param;		// 启动参数
-        const char* dir;		// 运行目录
-        const char* t;			// 备注
-        const char* icon;		// 图标
-        const char* kw;         // 搜索关键词
+        const char*     name;		    // 名称
+        const char*     uri;		    // 位置/链接，也可能是"脚本数据"通过 ITEM_FLAGS > TypeScript 判断。
+        const char*     param;		    // 启动参数
+        const char*     dir;		    // 运行目录
+        const char*     t;			    // 备注
+        const char*     icon;		    // 图标
+        const char*     kw;             // 搜索关键词
 
     };
 
@@ -375,7 +473,9 @@ namespace mn {
     // 点击菜单项目时的回调 (min_ver: 7.2)
     // void _MN_Menu_Item_Callback(void* param_0, void* param_1, void* param_2);
     // 参数：
-    // param_0 = mn::code::menuType::Item       : [ param_1: mn::MENU_ITEM*, param_2: mn::ITEM* ]
+    // param_0 = mn::code::menuType::Cate       : [ param_1: mn::MENU_ITEM*, param_2: unsigned int 当前分类ID ]
+    // param_0 = mn::code::menuType::Item       : [ param_1: mn::MENU_ITEM*, param_2: unsigned int 当前项目ID ]
+    // param_0 = mn::code::menuType::Search     : [ param_1: mn::MENU_ITEM*, param_2: unsigned int 当前项目ID ]
     // param_0 = mn::code::menuType::Top        : [ param_1: mn::MENU_ITEM*, param_2: Null ]
     // param_0 = mn::code::menuType::TopQuick   : [ param_1: mn::MENU_ITEM*, param_2: Null ]
     using PFN_MENU_ITEM_CALLBACK = void (*)(void* param_0, void* param_1, void* param_2);
@@ -383,14 +483,14 @@ namespace mn {
     // Menu Item (min_ver: 7.2)
     // 需确保 mn::code::notify::Menu_Item_Free 消息前数据有效
     struct MENU_ITEM {
-        unsigned int    id          = Null;		//    ID (用于识别点击哪个)
+        unsigned int    idMenu      = Null;		//    ID (用于识别点击哪个)
         const char*     icon        = Null;     //    图标 (保留，未开放)
         const char*     name        = Null;     // u8 名称
         bool            selected    = false;    //    是否选择 (内部不会维护选择状态，需自行处理)
         bool            enabled     = true;     //    是否启用 (禁用或启用)
 
         // 点击菜单项目时的回调
-        PFN_MENU_ITEM_CALLBACK* fn  = Null;
+        PFN_MENU_ITEM_CALLBACK fn  = Null;
     };
 
     // Menu Item List (min_ver: 7.2)
@@ -406,6 +506,31 @@ namespace mn {
     inline void*        _MN_CTX     = Null;        // Plugin Context
 
 
+
+
+    inline void* toPtr(const char* ptr) {
+        return const_cast<void*>(static_cast<const void*>(ptr));
+    }
+    inline void* toPtr(unsigned int ptr) {
+        return reinterpret_cast<void*>(static_cast<uintptr_t>(ptr));
+    }
+    inline void* toPtr(unsigned long ptr) {
+        return reinterpret_cast<void*>(static_cast<uintptr_t>(ptr));
+    }
+    inline void* toPtr(unsigned long long ptr) {
+        return reinterpret_cast<void*>(static_cast<uintptr_t>(ptr));
+    }
+    inline void* toPtr(int ptr) {
+        return reinterpret_cast<void*>(static_cast<intptr_t>(ptr));
+    }
+
+    inline unsigned int toUInt(void* ptr) {
+        return static_cast<unsigned int>(reinterpret_cast<uintptr_t>(ptr));
+    }
+
+
+
+
     namespace Api {
 
 
@@ -416,11 +541,34 @@ namespace mn {
 
         std::string GetApiString(mn::code::api op, size_t bufSize = 256) {
             std::string buf(bufSize, '\0');
-            size_t ws = (size_t)Call(op, buf.data(), (void*)buf.size());
+            size_t ws = (size_t)Call(op, buf.data(), toPtr(buf.size()));
             buf.resize((std::min)(ws, buf.size()));
             return buf;
         }
 
+        // 申请内存
+        // @param size 申请的内存大小（字节）
+        // @return 成功返回指针，失败返回 Null
+        void* MemCreate(unsigned long size) {
+            return Call(mn::code::api::MemCreate, toPtr(size));
+        }
+
+        // 释放由 MemCreate 申请的内存
+        // @param ptr 需要释放的地址
+        // @return void
+        void MemFree(void* ptr) {
+            Call(mn::code::api::MemFree, ptr);
+        }
+
+
+
+        // 获取主窗口句柄
+        // (min_ver: 7.3)
+        // 
+        // @return void* HWND
+        void* GetHwndMain() {
+            return Call(mn::code::api::GetHwndMain);
+        }
 
         // 获取 Maye Nano 版本号
         // @return std::string 如:"1.0.0.1"
@@ -430,6 +578,7 @@ namespace mn {
 
         // 获取 Maye Nano 版本号
         // (min_ver: 7.2)
+        // 
         // @return 返回结构体
         mn::VERSION GetVersion2() {
 
@@ -459,7 +608,7 @@ namespace mn {
         // 写配置项
         // @return bool
         bool SetCfgItem(const char* key, const char* val) {
-            return (bool)Call(mn::code::api::SetCfgItem, (void*)key, (void*)val);
+            return Call(mn::code::api::SetCfgItem, toPtr(key), toPtr(val));
         }
 
         // 读配置项
@@ -469,7 +618,7 @@ namespace mn {
         // @return std::string
         std::string GetCfgItem(const char* key, const char* delVal = Null, size_t bufSize = 200) {
             std::string buf(bufSize, '\0');
-            size_t ws = (size_t)Call(mn::code::api::GetCfgItem, (void*)key, (void*)delVal, buf.data(), (void*)buf.size());
+            size_t ws = (size_t)Call(mn::code::api::GetCfgItem, toPtr(key), toPtr(delVal), buf.data(), toPtr(buf.size()));
             buf.resize((std::min)((size_t)ws, buf.size()));
             return buf;
         }
@@ -478,32 +627,257 @@ namespace mn {
 
         // 打开指定窗口 - [非线程安全]
         // (min_ver: 7.1)
+        // 
         // @param ow    要打开的窗口
         // @param param 传递的参数，详见 mn::code::openWin::***
         // @return bool
         bool OpenWindow(mn::code::openWin ow, void* param = Null) {
-            return (bool)Call(mn::code::api::OpenWindow, (void*)ow, param);
+            return Call(mn::code::api::OpenWindow, reinterpret_cast<void*>(static_cast<uintptr_t>(ow)), param);
         }
 
         // 加载指定主题文件(仅加载,不保存到配置文件) - [非线程安全]
         // (min_ver: 7.1)
+        // 
         // @param themeFileName [u8]要载入的主题文件名(含后缀)
         // @return void
         void LoadTheme(const char* themeFileName) {
-            Call(mn::code::api::LoadTheme, (void*)themeFileName);
+            Call(mn::code::api::LoadTheme, toPtr(themeFileName));
         }
 
         // 加载指定语言文件(仅加载,不保存到配置文件) - [非线程安全]
         // (min_ver: 7.1)
+        // 
         // @param langFileName [u8]要载入的语言文件名(含后缀)
         // @return void
         void LoadLang(const char* langFileName) {
-            Call(mn::code::api::LoadLang, (void*)langFileName);
+            Call(mn::code::api::LoadLang, toPtr(langFileName));
         }
 
 
 
-        // INPUT_BOX (min_ver: 7.2)
+
+        // ADD_CATE (min_ver: 7.3)
+        struct ADD_CATE {
+            const char* name = Null;        // u8 名称
+            unsigned int flags = Null;      //    此项请保持为 Null，后续可能会开放
+
+            // 视图
+            struct {
+                unsigned short list = Null;	// 列表类型，val: 0=使用全局设置; 1=图标; 2=列表; 3=平铺(多列);
+                unsigned short size = Null;	// 尺寸，val: 0=使用全局设置; 1=中等; 2=小图标; 3=大图标;
+                unsigned short name = Null;	// 名称显示(仅限图标)，val: 0=使用全局设置; 1=一行; 2=不显示名称; 3=两行; 4=三行;
+            } view;
+        };
+
+        // 添加分类
+        // (min_ver: 7.3)
+        // 
+        // @param cate 分类信息
+        // @return unsigned int 成功返回 分类ID，失败返回 0
+        unsigned int AddCate(ADD_CATE cate) {
+            return toUInt(Call(mn::code::api::AddCate, &cate));
+        }
+        unsigned int AddCate(ADD_CATE* cate) {
+            return toUInt(Call(mn::code::api::AddCate, cate));
+        }
+        
+
+        // ADD_ITEM (min_ver: 7.3)
+        struct ADD_ITEM {
+            unsigned int	idCate;			// ID-分类
+            unsigned int    idParent;       // 父级ID(用于虚拟目录，值对应项目ID，顶级为0)
+
+            unsigned int	flags;			// ITEM_FLAGS
+
+            const char*     key;		    // 热键
+            const char*     keyRange;	    // 热键生效范围
+
+            const char*     name;		    // 名称
+            const char*     uri;		    // 位置/链接，也可能是"脚本数据"通过 ITEM_FLAGS > TypeScript 判断。
+            const char*     param;		    // 启动参数
+            const char*     dir;		    // 运行目录
+            const char*     t;			    // 备注
+            const char*     icon;		    // 图标
+            const char*     kw;             // 搜索关键词
+        };
+
+        // 添加项目
+        // (min_ver: 7.3)
+        // 
+        // @param item 项目信息
+        // @return unsigned int 成功返回 项目ID，失败返回 0
+        unsigned int AddItem(ADD_ITEM item) {
+            return toUInt(Call(mn::code::api::AddItem, &item));
+        }
+        unsigned int AddItem(ADD_ITEM* item) {
+            return toUInt(Call(mn::code::api::AddItem, item));
+        }
+
+
+        // 删除分类 (删除分类，同时删除其下的所有项目)
+        // (min_ver: 7.3)
+        // 
+        // @param idCate 分类ID
+        // @return bool
+        bool DelCate(unsigned int idCate) {
+            return Call(mn::code::api::DelCate, toPtr(idCate));
+        }
+        
+
+        // 删除项目 (如果是虚拟目录，则删除虚拟目录与虚拟目录下的所有子项)
+        // (min_ver: 7.3)
+        // 
+        // @param idItem 项目ID
+        // @return bool
+        bool DelItem(unsigned int idItem) {
+            return Call(mn::code::api::DelItem, toPtr(idItem));
+        }
+
+
+        // EDIT_CATE_TYPE (min_ver: 7.3)
+        enum class EDIT_CATE_TYPE : unsigned int {
+            Name        = 10,       // [const char*]    u8 名称
+            Flags       = 20,       // [unsigned int]
+
+            View_List   = 30,     // [unsigned short]   视图，列表类型，val: 0=使用全局设置; 1=图标; 2=列表; 3=平铺(多列);
+            View_Size   = 31,     // [unsigned short]   视图，尺寸，val: 0=使用全局设置; 1=中等; 2=小图标; 3=大图标;
+            View_Name   = 32,     // [unsigned short]   视图，名称显示(仅限图标)，val: 0=使用全局设置; 1=一行; 2=不显示名称; 3=两行; 4=三行;
+
+            Sort_Type   = 40,     // [unsigned short]   排序类型，val: 0=自由(默认); 1=名称; 2=类型; 3=打开次数; 4=创建时间; 5=上次运行时间; 6=上次编辑时间;
+            Sort_Desc   = 41,     // [bool]             是否为降序，false=升序，true=降序
+        };
+        
+        // 编辑分类
+        // (min_ver: 7.3)
+        // 
+        // @param idCate 分类ID
+        // @param type   编辑类型
+        // @param value  编辑值, 具体类型请参考 EDIT_CATE_TYPE
+        // @return bool
+        bool EditCate(unsigned int idCate, EDIT_CATE_TYPE type, void* value) {
+            return Call(mn::code::api::EditCate, toPtr(idCate), reinterpret_cast<void*>(static_cast<uintptr_t>(type)), value);
+        }
+
+
+        // EDIT_ITEM_TYPE (min_ver: 7.3)
+        enum class EDIT_ITEM_TYPE : unsigned int {
+            idCate      = 10,   // [unsigned int]      分类ID
+            idParent    = 11,   // [unsigned int]      父级ID(用于虚拟目录，值对应项目ID，顶级为0)
+
+            Flags       = 20,   // [unsigned int]      ITEM_FLAGS
+
+            Order       = 30,   // [unsigned int]      排序
+            RunCount    = 31,   // [unsigned int]      启动次数
+
+            ColName     = 40,   // [unsigned int]      名称颜色
+
+            Key         = 50,   // [const char*]    u8 热键
+            KeyRange    = 51,   // [const char*]    u8 热键生效范围
+
+            Name        = 60,   // [const char*]    u8 名称
+            Uri         = 61,   // [const char*]    u8 位置/链接，也可能是"脚本数据"通过 ITEM_FLAGS > TypeScript 判断。
+            Param       = 62,   // [const char*]    u8 启动参数
+            Dir         = 63,   // [const char*]    u8 运行目录
+            T           = 64,   // [const char*]    u8 备注
+            Icon        = 65,   // [const char*]    u8 图标
+            Kw          = 66,   // [const char*]    u8 搜索关键词
+        };
+
+        // 编辑项目
+        // (min_ver: 7.3)
+        // 
+        // @param idItem 项目ID
+        // @param type   编辑类型
+        // @param value  编辑值, 具体类型请参考 EDIT_ITEM_TYPE
+        // @return bool
+        bool EditItem(unsigned int idItem, EDIT_ITEM_TYPE type, void* value) {
+            return Call(mn::code::api::EditItem, toPtr(idItem), reinterpret_cast<void*>(static_cast<uintptr_t>(type)), value);
+        }
+
+
+        // 获取分类
+        // (min_ver: 7.3)
+        // 
+        // 指针数据生命周期至下次调用前，释放数据应再次调用此函数并将参数idCate设为0
+        // 
+        // @param idCate 分类ID，传入 0 时释放上一次获取的项目数据
+        // @return CATE* 成功返回 指向 CATE 的指针(数据由于MayeNano持有,不应修改或释放)，失败返回 Null
+        CATE* GetCate(unsigned int idCate) {
+            return (CATE*)Call(mn::code::api::GetCate, toPtr(idCate));
+        }
+
+        // 获取项目
+        // (min_ver: 7.3)
+        // 
+        // 指针数据生命周期至下次调用前，释放数据应再次调用此函数并将参数idItem设为0
+        // 
+        // @param idItem 项目ID，传入 0 时释放上一次获取的项目数据
+        // @return ITEM* 成功返回 指向 ITEM 的指针(数据由于MayeNano持有,不应修改或释放)，失败返回 Null
+        ITEM* GetItem(unsigned int idItem) {
+            return (ITEM*)Call(mn::code::api::GetItem, toPtr(idItem));
+        }
+
+        // 获取分类列表
+        // (min_ver: 7.3)
+        // 
+        // @param data  [out] 分类 ID 数组的指针，内存由 API 分配，必须使用 mn::Api::MemFree 释放
+        // @param count [out] 分类数量
+        // 
+        // @return true 成功(即使count为0也会返回true)，false 失败
+        bool GetCateList(unsigned int** data, unsigned int* count) {
+            return Call(mn::code::api::GetCateList, data, count);
+        }
+
+        // 获取项目列表
+        // (min_ver: 7.3)
+        // 
+        // 筛选规则:
+        //          idCate != 0 && idFolder != 0 : 匹配指定分类和虚拟目录
+        //          idCate != 0 && idFolder == 0 : 匹配指定分类下的根目录项目
+        //          idCate == 0 && idFolder != 0 : 匹配指定虚拟目录下的项目
+        //          idCate == 0 && idFolder == 0 : 暂不支持
+        // 
+        // @param idCate    [in]  筛选条件，分类 ID
+        // @param idFolder  [in]  筛选条件，虚拟目录 ID，0 表示根目录
+        // @param data      [out] 项目 ID 数组的指针，内存由 API 分配，必须使用 mn::Api::MemFree 释放
+        // @param count     [out] 项目数量
+        // 
+        // @return true 成功(即使count为0也会返回true)，false 失败
+        bool GetItemList(unsigned int idCate, unsigned int idFolder, unsigned int** data, unsigned int* count) {
+            return Call(mn::code::api::GetItemList, toPtr(idCate), toPtr(idFolder), data, count);
+        }
+
+        // 获取当前分类ID
+        // (min_ver: 7.3)
+        // 
+        // @return unsigned int 成功返回 当前分类ID，失败返回 0
+        unsigned int GetCurCateId() {
+            return toUInt(Call(mn::code::api::GetCurCateId));
+        }
+
+
+        // 获取当前虚拟目录ID
+        // (min_ver: 7.3)
+        // 
+        // @return unsigned int 成功返回 当前虚拟目录ID(ITEM.idParent)，失败返回 0，未打开虚拟目录也会返回 0
+        unsigned int GetCurVirtualFolderId() {
+            return toUInt(Call(mn::code::api::GetCurVirtualFolderId));
+        }
+
+
+        // 运行项目
+        // (min_ver: 7.3)
+        // 
+        // @param idItem 项目ID
+        // @return bool
+        bool RunItem(unsigned int idItem) {
+            return Call(mn::code::api::RunItem, toPtr(idItem));
+        }
+
+
+
+
+        // INPUT_BOX (min_ver: 7.3)
         // 需确保 mn::code::api::InputBox 返回前前数据有效
         struct INPUT_BOX {
             const char* title               = Null;     // 窗口标题
@@ -519,7 +893,7 @@ namespace mn {
             int msgHeight                   = 45;       // 提示标签高度
             int winWidth                    = 390;      // 窗口宽度
             
-            int hwnd_parent                 = Null;     // 父窗口句柄，-1表示使用主窗口句柄
+            void* hwnd_parent               = Null;     // 父窗口句柄，-1表示使用主窗口句柄
 
             struct  {
                 long left   = 10;
@@ -528,7 +902,7 @@ namespace mn {
                 long bottom = 10;
             } padding; // 内边距
         };
-        // INPUT_BOX (min_ver: 7.2)
+        // INPUT_BOX (min_ver: 7.3)
         // 需确保 mn::code::api::InputBox 返回前前数据有效
         struct INPUT_BOXW {
             const wchar_t* title            = Null;     // 窗口标题
@@ -544,7 +918,7 @@ namespace mn {
             int msgHeight                   = 45;       // 提示标签高度
             int winWidth                    = 390;      // 窗口宽度
 
-            int hwnd_parent                 = Null;     // 父窗口句柄，-1表示使用主窗口句柄
+            void* hwnd_parent               = Null;     // 父窗口句柄，-1表示使用主窗口句柄
 
             struct {
                 long left   = 10;
@@ -554,7 +928,8 @@ namespace mn {
             } padding; // 内边距
         };
 
-        // 弹出输入框  (min_ver: 7.2)
+        // 弹出输入框
+        // (min_ver: 7.3)
         // 
         // @param buf       [out] 输入字符串指针
         // @param bufLen    [in]  长度
@@ -562,13 +937,25 @@ namespace mn {
         // @return  true  = 点击确认; 
         //          false = 点击取消或者关闭窗口; 
         bool InputBoxA(INPUT_BOX* ib, char* buf, unsigned int bufLen) {
-            return Call(mn::code::api::InputBoxA, (void*)ib, (void*)buf, (void*)bufLen);
+            return Call(mn::code::api::InputBoxA,
+                static_cast<void*>(ib),
+                static_cast<void*>(buf),
+                reinterpret_cast<void*>(static_cast<uintptr_t>(bufLen))
+            );
         }
         bool InputBoxW(INPUT_BOXW* ib, wchar_t* buf, unsigned int bufLen) {
-            return Call(mn::code::api::InputBoxW, (void*)ib, (void*)buf, (void*)bufLen);
+            return Call(mn::code::api::InputBoxW,
+                static_cast<void*>(ib),
+                static_cast<void*>(buf),
+                reinterpret_cast<void*>(static_cast<uintptr_t>(bufLen))
+            );
         }
         bool InputBoxU8(INPUT_BOX* ib, char* buf, unsigned int bufLen) {
-            return Call(mn::code::api::InputBoxU8, (void*)ib, (void*)buf, (void*)bufLen);
+            return Call(mn::code::api::InputBoxU8,
+                static_cast<void*>(ib),
+                static_cast<void*>(buf),
+                reinterpret_cast<void*>(static_cast<uintptr_t>(bufLen))
+            );
         }
 
     }

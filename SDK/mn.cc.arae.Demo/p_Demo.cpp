@@ -1,5 +1,6 @@
 #include "SDK_MN.hpp"
 
+#include <Windows.h>
 #include <deque>
 #include <vector>
 #include <string>
@@ -42,7 +43,7 @@ void _MN_Search_Free_Callback() {
 int _MN_Search_ItemAction_FN(const char* val, const char* searchText) {
     
     MessageBoxA(
-        0,
+        (HWND)mn::Api::GetHwndMain(),
         std::format(
             "val: {}\nsearchText: {}",
             val,
@@ -59,13 +60,13 @@ int _MN_Search_ItemAction_InputBox(const char* val, const char* searchText) {
     ib.title = L"inputBox:",
     ib.msg = L"test";
     ib.initialText = L"def";
-    ib.hwnd_parent = -1;
+    ib.hwnd_parent = (void*)-1;
 
     std::wstring str(100, L'\0');
     bool b = mn::Api::InputBoxW(&ib, str.data(), str.size());
     
     MessageBoxW(
-        0,
+        (HWND)mn::Api::GetHwndMain(),
         std::format(
             L"in: {}\ntext: {}",
             (b ? L"true" : L"false"),
@@ -158,21 +159,139 @@ mn::SEARCH_RESULT_LIST _MN_Search_Callback(const char* prefix, const char* key, 
 
 // 点击菜单项目时的回调
 void _MN_Menu_Item_Callback(void* param_0, void* param_1, void* param_2) {
-
+    
     switch (mn::code::menuType((unsigned int)param_0)) {
 
-        case mn::code::menuType::Item:
         case mn::code::menuType::Top:
+        {
+            if (param_1) {
+                mn::MENU_ITEM* item = (mn::MENU_ITEM*)param_1;
+                
+                switch (item->idMenu) {
+
+                    // demo-addCate
+                    case 1001:
+                    {
+                        // 添加一个分类
+                        auto idCate = mn::Api::AddCate({
+                            .name = "demo-分类",
+                            });
+
+                        if (idCate) {
+                            // 在新分类下添加一个 虚拟目录
+                            auto idItem = mn::Api::AddItem({
+                                .idCate = idCate,
+                                .idParent = 0,
+                                .flags = mn::ITEM_FLAGS::TypeFolder,
+                                .name = "demo-folder",
+                                });
+
+                            // 在新分类下添加一个 项目
+                            mn::Api::AddItem({
+                                .idCate = idCate,
+                                .idParent = 0,
+                                .name = "demo-item",
+                                .uri = "C:\\",
+                                .t = "打开C盘",
+                                });
+                            mn::Api::AddItem({
+                                .idCate = idCate,
+                                .idParent = 0,
+                                .flags = mn::ITEM_FLAGS::TypeUrl,
+                                .name = "N25H-Note",
+                                .uri = "https://t.arae.cc/",
+                                });
+                            mn::Api::AddItem({
+                                .idCate = idCate,
+                                .idParent = 0,
+                                .flags = mn::ITEM_FLAGS::TypeUrl,
+                                .name = "MayeNano",
+                                .uri = "https://mayenano.arae.cc/",
+                                });
+
+                            if (idItem) {
+                                // 在虚拟目录下添加一个 项目
+                                mn::Api::AddItem({
+                                    .idCate = idCate,
+                                    .idParent = idItem,
+                                    .name = "demo-item",
+                                    });
+                                // 在虚拟目录下添加 10个 空白占位
+                                for (int i = 0; i < 10; i++) {
+                                    mn::Api::AddItem({
+                                        .idCate = idCate,
+                                        .idParent = idItem,
+                                        .flags = mn::ITEM_FLAGS::TypeNull,
+                                        .name = "",
+                                        });
+                                }
+
+                            }
+                        }
+
+                        break;
+                    }
+
+                    // demo-GetCurId
+                    case 1002:
+                    {
+                        MessageBoxW(
+                            (HWND)mn::Api::GetHwndMain(),
+                            std::format(
+                                L"当前分类ID: {}\n当前虚拟目录ID: {}",
+                                mn::Api::GetCurCateId(),
+                                mn::Api::GetCurVirtualFolderId()
+                            ).c_str(),
+                            L"", 0);
+                        break;
+                    }
+
+                    // demo-GetCateList
+                    case 1003:
+                    {
+                        unsigned int* data = Null;
+                        unsigned int  count = Null;
+                        
+                        if (mn::Api::GetCateList(&data, &count)) {
+                            std::cout << "GetCateList-count: " << count << std::endl;
+                        
+                            if (data) {
+                        
+                                for (unsigned int i = 0; i < count; ++i) {
+                                    std::cout << "id: " << data[i] << std::endl;
+                                }
+                        
+                                mn::Api::MemFree(data);
+                                data = Null;
+                            }
+                        }
+                        break;
+                    }
+                }
+
+
+
+            }
+            break;
+        }
+        
+        case mn::code::menuType::Cate:
+        case mn::code::menuType::Item:
+        case mn::code::menuType::Search:
         case mn::code::menuType::TopQuick:
         {
             if (param_1) {
                 mn::MENU_ITEM* item = (mn::MENU_ITEM*)param_1;
                 MessageBoxA(
-                    0,
+                    (HWND)mn::Api::GetHwndMain(),
                     std::format(
-                        "id: {}\nname: {}",
-                        item->id,
-                        item->name
+                        "idMenu: {}\nname: {}\nselected: {}\n-----------------------------\nparam_0: {}\nparam_1: {}\nparam_2: {}",
+                        item->idMenu,
+                        item->name,
+                        item->selected,
+                        (long long)param_0,
+                        (long long)param_1,
+                        (long long)param_2
                     ).c_str(),
                     "", 0);
             }
@@ -254,42 +373,92 @@ mn::_MN_RESULT _MN_Notify(mn::code::notify msg, void* param1, void* param2) {
            
             bool isAppend = false;
 
-            mn::PFN_MENU_ITEM_CALLBACK* fn = (mn::PFN_MENU_ITEM_CALLBACK*)_MN_Menu_Item_Callback;
+            mn::PFN_MENU_ITEM_CALLBACK fn = _MN_Menu_Item_Callback;
 
             switch (mn::code::menuType((unsigned int)param1)) {
+
+                // 添加到分类菜单
+                case mn::code::menuType::Cate:
+                {
+
+                    unsigned int idCate = (unsigned int)param2;
+
+                    mn::CATE* item = mn::Api::GetCate(idCate);              // 获取当前菜单项目
+                    if (!item) {
+                        break;
+                    }
+                    printf("idCate: %u, name: %s\n",
+                        item->id,
+                        item->name
+                    );
+                    
+
+                    mn::MENU_ITEM mitem{};
+
+                    mitem = {};
+                    mitem.idMenu = 104;
+                    mitem.name = "demo-5";
+                    mitem.fn = fn;
+                    menu_item.emplace_back(mitem);
+
+                    isAppend = true;
+                    break;
+                }
 
                 // 添加到项目菜单
                 case mn::code::menuType::Item:
                 {
-                    mn::ITEM item = *(mn::ITEM*)param2;
+                    unsigned int idItem = (unsigned int)param2;
 
+                    mn::ITEM* item = mn::Api::GetItem(idItem);              // 获取当前菜单项目
+                    if (!item) {
+                        break;
+                    }
+                    printf("idCate: %u, idItem: %u, idParent: %u, name: %s\n",
+                        item->idCate,
+                        item->id,
+                        item->idParent,
+                        item->name
+                    );
 
-                    mn::MENU_ITEM mitem{};
-                    mitem.id = 100;
-                    mitem.name = "name-1";
-                    mitem.fn = fn;
-                    menu_item.emplace_back(mitem);
+                    // 项目类型：空白占位
+                    if (item->flags & mn::ITEM_FLAGS::TypeNull) {
+                        mn::MENU_ITEM mitem{};
+                        mitem.idMenu = 999;
+                        mitem.name = "demo-nullItem";
+                        mitem.fn = fn;
+                        menu_item.emplace_back(mitem);
+                    }
+                    // 其他项目类型
+                    else {
 
-                    mitem = {};
-                    mitem.id = 101;
-                    mitem.name = "name-2";
-                    mitem.fn = fn;
-                    menu_item.emplace_back(mitem);
+                        mn::MENU_ITEM mitem{};
+                        mitem.idMenu = 100;
+                        mitem.name = "demo-1";
+                        mitem.fn = fn;
+                        menu_item.emplace_back(mitem);
 
-                    mitem = {};
-                    mitem.id = 102;
-                    mitem.name = "name-3";
-                    mitem.selected = true;
-                    mitem.enabled = false;
-                    mitem.fn = fn;
-                    menu_item.emplace_back(mitem);
+                        mitem = {};
+                        mitem.idMenu = 101;
+                        mitem.name = "demo-2";
+                        mitem.fn = fn;
+                        menu_item.emplace_back(mitem);
 
-                    mitem = {};
-                    mitem.id = 103;
-                    mitem.name = "name-4";
-                    mitem.selected = true;
-                    mitem.fn = fn;
-                    menu_item.emplace_back(mitem);
+                        mitem = {};
+                        mitem.idMenu = 102;
+                        mitem.name = "demo-3";
+                        mitem.selected = true;
+                        mitem.enabled = false;
+                        mitem.fn = fn;
+                        menu_item.emplace_back(mitem);
+
+                        mitem = {};
+                        mitem.idMenu = 103;
+                        mitem.name = "demo-4";
+                        mitem.selected = true;
+                        mitem.fn = fn;
+                        menu_item.emplace_back(mitem);
+                    }
 
                     isAppend = true;
                     break;
@@ -300,20 +469,37 @@ mn::_MN_RESULT _MN_Notify(mn::code::notify msg, void* param1, void* param2) {
                 case mn::code::menuType::Top:
                 {
                     mn::MENU_ITEM mitem{};
-                    mitem.id = 104;
-                    mitem.name = "name-5";
+
+                    mitem = {};
+                    mitem.idMenu = 1001;
+                    mitem.name = "demo-addCate";
                     mitem.fn = fn;
                     menu_item.emplace_back(mitem);
+
+                    mitem = {};
+                    mitem.idMenu = 1002;
+                    mitem.name = "demo-GetCurId";
+                    mitem.fn = fn;
+                    menu_item.emplace_back(mitem);
+
+                    mitem = {};
+                    mitem.idMenu = 1003;
+                    mitem.name = "demo-GetCateList";
+                    mitem.fn = fn;
+                    menu_item.emplace_back(mitem);
+
+
 
                     isAppend = true;
                     break;
                 }
+
                 // 添加到顶部主菜单
                 case mn::code::menuType::TopQuick:
                 {
                     mn::MENU_ITEM mitem{};
-                    mitem.id = 105;
-                    mitem.name = "name-6";
+                    mitem.idMenu = 105;
+                    mitem.name = "demo-6";
                     mitem.fn = fn;
                     menu_item.emplace_back(mitem);
 
@@ -325,8 +511,8 @@ mn::_MN_RESULT _MN_Notify(mn::code::notify msg, void* param1, void* param2) {
                 case mn::code::menuType::Search:
                 {
                     mn::MENU_ITEM mitem{};
-                    mitem.id = 106;
-                    mitem.name = "name-7";
+                    mitem.idMenu = 106;
+                    mitem.name = "demo-7";
                     mitem.fn = fn;
                     menu_item.emplace_back(mitem);
 
