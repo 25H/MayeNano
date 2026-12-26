@@ -309,6 +309,7 @@
     "STR_th":                       "th",
 
     "STR_NextRunTime":              "Next Execution Time",
+    "STR_FutureRunTime":            "Future Execution Time",
     "STR_Expression":               "Expression",
     "STR_InvalidExpression":        "Invalid expression combination",
 
@@ -550,10 +551,10 @@
     "ST_000024": "Custom global scale ratio, this feature disables auto-scaling",
 
     "ST_010001": "Official Plugins",
-    "ST_010002": "Plugin Type: Search",
-    "ST_010006": "Plugin Type: Other",
-    "ST_010003": "Appears in global results",
-    "ST_010004": "Key Count",
+    "ST_010002": "Search expansion",
+    "ST_010006": "Plugin events",
+    "ST_010003": "Plugin options",
+    "ST_010004": "Menu events",
     "ST_010005": "Regex Match Key",
 
 
