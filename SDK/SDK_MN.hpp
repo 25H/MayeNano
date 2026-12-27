@@ -214,20 +214,46 @@ namespace mn {
         InputBoxU8              = 1202,     // 弹出输入框
 
 
-        PluginGetSelfId         = 5000,     // 获取自身ID
-        PluginGetSelfDir        = 5001,     // 获取自身目录
-        PluginIsLoaded		    = 5030,     // 指定插件是否已加载                          - [非线程安全]
-        PluginIsEnabled		    = 5031,     // 指定插件是否已启用                          - [非线程安全]
-        PluginIsAvailable       = 5032,     // 指定插件是否存在且可调用(已启用且已加载)    - [非线程安全]
-        PluginGetInfo           = 5033,     // 获取指定插件的基本信息                      - [非线程安全]
-        PluginFreeInfo          = 5034,     // 释放获取指定插件的基本信息
-        PluginGetPluginList	    = 5035,     // 获取已加载插件列表                          - [非线程安全]
+        PluginGetSelfId             = 5000,     // 获取自身ID
+        PluginGetSelfDir            = 5001,     // 获取自身目录
+        PluginOpenSettingPage       = 5029,     // 打开设置页面                                - [非线程安全]
+        PluginIsLoaded		        = 5030,     // 指定插件是否已加载                          - [非线程安全]
+        PluginIsEnabled		        = 5031,     // 指定插件是否已启用                          - [非线程安全]
+        PluginIsAvailable           = 5032,     // 指定插件是否存在且可调用(已启用且已加载)    - [非线程安全]
+        PluginGetInfo               = 5033,     // 获取指定插件的基本信息                      - [非线程安全]
+        PluginFreeInfo              = 5034,     // 释放获取指定插件的基本信息
+        PluginGetPluginList	        = 5035,     // 获取已加载插件列表                          - [非线程安全]
+        
 
         PluginRequest                   = 5050,     // 向指定插件发送调用请求                      - [非线程安全]
         PluginRequestAsync              = 5051,     // 异步向指定插件发送调用请求                  - [非线程安全]
         PluginRequestAsyncWait          = 5052,     // 等待异步请求完成                            - [非线程安全]
         PluginRequestAsyncGetResult     = 5053,     // 异步请求获取返回                            - [非线程安全]
         PluginRequestAsyncCancel        = 5054,     // 取消异步请求                            - [非线程安全]
+
+
+        ControlSameLine                 = 6000,     // 控件-SameLine              - [非线程安全]
+        ControlDummy                    = 6001,     // 控件-Dummy                 - [非线程安全]
+        ControlNewLine                  = 6002,     // 控件-NewLine               - [非线程安全]
+
+        ControlText                     = 6010,     // 控件-标签                  - [非线程安全]
+        ControlTextWrap                 = 6011,     // 控件-标签-支持自动换行     - [非线程安全]
+        ControlButton                   = 6012,     // 控件-按钮                  - [非线程安全]
+        ControlInput                    = 6013,     // 控件-输入框                - [非线程安全]
+        ControlInputMultiline           = 6014,     // 控件-输入框多行            - [非线程安全]
+        ControlInputMultilineResize     = 6015,     // 控件-输入框多行可调       - [非线程安全]
+        ControlCheckbox                 = 6016,     // 控件-复选框                - [非线程安全]
+        ControlCombo                    = 6017,     // 控件-下拉选择框            - [非线程安全]
+        ControlCombo2                   = 6018,     // 控件-下拉选择框            - [非线程安全]
+
+        ControlSettingNewRow            = 6500,     // 开启新行，并设置绘制列     - [非线程安全]
+        ControlSettingTitle             = 6501,     // 控件-设置页-标题           - [非线程安全]
+        ControlSettingInput             = 6502,     // 控件-设置页-输入框         - [非线程安全]
+        ControlSettingCheckbox          = 6503,     // 控件-设置页-复选框         - [非线程安全]
+        ControlSettingCombo             = 6504,     // 控件-设置页-下拉选择框     - [非线程安全]
+        ControlSettingCombo2            = 6505,     // 控件-设置页-下拉选择框     - [非线程安全]
+        ControlSettingSlider            = 6506,     // 控件-设置页-滑块           - [非线程安全]
+
 
 
     };
@@ -1816,6 +1842,20 @@ namespace mn {
         }
 
 
+        // 打开插件的设置页面
+        // 主动打开或切换至指定插件的设置页面
+        // 
+        // [i] 目标插件必须处于启用且已加载状态。
+        // [i] 目标插件必须已订阅 Plugin_SettingsPageRender 事件，否则无法打开。
+        // [i] 传入 Null 或空字符串时，默认打开当前插件自身的设置页面。
+        //
+        // @param pluginId   u8 插件 ID (区分大小写)，Null 或空字符串表示当前插件。
+        // @return bool 是否成功
+        inline bool OpenSettingPage(const char* pluginId = Null) {
+            return mn::toBool(Call(mn::api_code::PluginOpenSettingPage, mn::toPtr(pluginId)));
+        }
+
+
         // 指定插件是否已加载
         //
         // <非线程安全>
@@ -2129,6 +2169,317 @@ namespace mn {
     }
 
 
+    // UI控件
+    namespace control {
+
+
+        // 专用于设置页面
+        // 
+        // [!] 仅用于设置页面，请勿在其他位置使用
+        // 
+        namespace setting {
+
+            // 控件通用参数
+            struct BASE {
+                unsigned int    indent      = 0;        // 缩进级别，用于控制控件的层级缩进。
+                bool            isRestart   = false;    // 是否标记为重启生效
+                const char*     tip         = Null;     // 提示信息(tooltip)
+
+                const char*     name        = Null;     // 显示名称
+            };
+
+            
+
+            // 开启新行，并设置绘制列
+            // 设置页面专用组件无需调用此 API。
+            // 
+            // <非线程安全>
+            // 
+            // @param column 后续控件的绘制列索引，可选值：0=第一列; 1=第二列;
+            inline void NewRow(unsigned int column = 0) {
+                Call(mn::api_code::ControlSettingNewRow, mn::toPtr(column));
+            }
+
+
+
+            // 标题
+            // 
+            // <非线程安全>
+            // 
+            // @indent  缩进级别
+            // @title   标题字符串
+            inline void Title(unsigned int indent, const char* title) {
+                Call(mn::api_code::ControlSettingTitle, mn::toPtr(indent), mn::toPtr(title));
+            }
+
+
+            // 输入框参数
+            struct INPUT {
+                unsigned int    indent      = 0;        // 缩进级别，用于控制控件的层级缩进。
+                bool            isRestart   = false;    // 是否标记为重启生效
+                const char*     tip         = Null;     // 提示信息(tooltip)
+
+                const char*     name        = Null;     // 显示名称
+                const char*     hint        = Null;     // 占位提示文本
+
+                char*           buf         = Null;     // 输入内容缓冲区，用于存储和读取输入文本。
+                unsigned int    bufLen      = Null;     // 输入缓冲区的容量，单位为字节，包含字符串结束符 '\0'。
+            };
+
+            // 输入框
+            // 
+            // <非线程安全>
+            // 
+            // @param input 输入框参数
+            // @return bool 输入内容是否发生变化
+            inline bool Input(const INPUT& input) {
+                return toBool(Call(mn::api_code::ControlSettingInput, const_cast<mn::control::setting::INPUT*>(&input)));
+            }
+
+
+            // 复选框参数
+            struct CHECKBOX {
+                unsigned int    indent      = 0;        // 缩进级别，用于控制控件的层级缩进。
+                bool            isRestart   = false;    // 是否标记为重启生效
+                const char*     tip         = Null;     // 提示信息(tooltip)
+
+                const char*     name        = Null;     // 显示名称
+
+                bool*           v           = Null;     // 复选框状态指针，true 表示选中，false 表示未选中。
+            };
+
+            // 复选框
+            // 
+            // <非线程安全>
+            // 
+            // @param checkbox 复选框参数
+            // @return bool 复选框状态是否发生变化
+            inline bool Checkbox(const CHECKBOX& checkbox) {
+                return toBool(Call(mn::api_code::ControlSettingCheckbox, const_cast<mn::control::setting::CHECKBOX*>(&checkbox)));
+            }
+
+
+            // 下拉选择框
+            // 
+            // <非线程安全>
+            // 
+            // @param base             控件参数
+            // @param selected_index   当前选中项的索引指针，调用后可获取或更新选中索引，-1 表示未选中，索引从 0 开始。
+            // @param items         u8 下拉选项列表，插件必须确保数组及其字符串数据在 API 返回前始终有效。
+            // @return bool 选中项是否发生改变
+            inline bool Combo(const BASE& base, int* selected_index, const std::vector<const char*>& items) {
+                return toBool(Call(
+                    mn::api_code::ControlSettingCombo,
+                    const_cast<mn::control::setting::BASE*>(&base),
+                    selected_index,
+                    const_cast<void*>(static_cast<const void*>(items.data())),
+                    mn::toPtr(items.size())
+                ));
+            }
+
+            // 下拉选择框
+            // 
+            // <非线程安全>
+            // 
+            // @param base             控件参数
+            // @param selected_index   当前选中项的索引指针，调用后可获取或更新选中索引，-1 表示未选中，索引从 0 开始。
+            // @param items         u8 下拉选项列表，使用 '\0' 分隔各选项，以 "\0\0" 结尾，插件必须确保数组及其字符串数据在 API 返回前始终有效。
+            // @return bool 选中项是否发生改变
+            inline bool Combo(const BASE& base, int* selected_index, const char* items) {
+                return toBool(Call(
+                    mn::api_code::ControlSettingCombo2,
+                    const_cast<mn::control::setting::BASE*>(&base),
+                    selected_index,
+                    mn::toPtr(items)
+                ));
+            }
+
+            
+            // 滑块
+            struct SLIDER {
+                unsigned int    indent      = 0;        // 缩进级别，用于控制控件的层级缩进。
+                bool            isRestart   = false;    // 是否标记为重启生效
+                const char*     tip         = Null;     // 提示信息(tooltip)
+
+                const char*     name        = Null;     // 显示名称
+
+                int*            current_val = Null;     // 当前值指针，调用后可获取或更新滑块值。
+                int             min         = Null;     // 最小值
+                int             max         = Null;     // 最大值
+                const char*     format      = "%d";     // 数值显示格式
+            };
+
+            // 滑块
+            // 
+            // <非线程安全>
+            // 
+            // @param slider 滑块参数
+            // @return bool 滑块是否发生变化
+            inline bool Slider(const SLIDER& slider) {
+                return toBool(Call(mn::api_code::ControlSettingSlider, const_cast<mn::control::setting::SLIDER*>(&slider)));
+            }
+
+
+        }
+
+
+
+        // 在上一个控件后开启同一行布局。
+        // 
+        // <非线程安全>
+        // 
+        // @param offset_from_start_x 相对于窗口起始位置的 X 轴偏移量，0 表示不指定偏移。
+        // @param spacing             与上一个控件之间的间距，-1 表示使用默认间距。
+        inline void SameLine(int offset_from_start_x = 0, int spacing = -1) {
+            Call(mn::api_code::ControlSameLine, mn::toPtr(offset_from_start_x), mn::toPtr(spacing));
+        }
+
+        // 添加指定尺寸的空白占位区域。
+        // 
+        // <非线程安全>
+        // 
+        inline void Dummy(int x, int y) {
+            Call(mn::api_code::ControlDummy, mn::toPtr(x), mn::toPtr(y));
+        }
+
+        // 结束当前水平布局，或在水平布局环境中强制换行。
+        // 
+        // <非线程安全>
+        // 
+        inline void NewLine() {
+            Call(mn::api_code::ControlNewLine);
+        }
+
+
+
+
+        // 标签
+        // 
+        // <非线程安全>
+        // 
+        inline void Text(const char* str) {
+            Call(mn::api_code::ControlText, mn::toPtr(str));
+        }
+
+        // 标签 (支持自动换行)
+        // 
+        // <非线程安全>
+        // 
+        inline void TextWrap(const char* str) {
+            Call(mn::api_code::ControlTextWrap, mn::toPtr(str));
+        }
+
+
+        // 按钮
+        // 
+        // <非线程安全>
+        // 
+        // @param label u8 显示字符串，支持 ImGui ID 语法（##、###）
+        // @param cx       宽度，为 Null 则自动设置
+        // @param cy       高度，为 Null 则自动设置
+        // @return 按钮是否被点击。
+        inline bool Button(const char* label, unsigned int cx = Null,unsigned int cy = Null) {
+            return mn::toBool(Call(mn::api_code::ControlButton, mn::toPtr(label), mn::toPtr(cx), mn::toPtr(cy)));
+        }
+
+
+        // 输入框
+        // 
+        // <非线程安全>
+        // 
+        // @param label     标签，支持 ImGui ID 语法（##、###）
+        // @param hint      占位提示文本，可以为Null
+        // @param buf       内容缓冲区，用于存储和读取输入文本
+        // @param bufLen    缓冲区的容量，单位为字节，包含字符串结束符 '\0'
+        // @return bool 输入内容是否发生变化
+        inline bool Input(const char* label, const char* hint, char* buf, unsigned int bufLen) {
+            return toBool(Call(mn::api_code::ControlInput, mn::toPtr(label), mn::toPtr(hint), mn::toPtr(buf), mn::toPtr(bufLen)));
+        }
+
+        // 输入框-多行
+        // 
+        // <非线程安全>
+        // 
+        // @param label     标签，支持 ImGui ID 语法（##、###）
+        // @param buf       内容缓冲区，用于存储和读取输入文本
+        // @param bufLen    缓冲区的容量，单位为字节，包含字符串结束符 '\0'
+        // @param cx        宽度，为 Null 则自动设置
+        // @param cy        高度，为 Null 则自动设置
+        // @return bool 输入内容是否发生变化
+        inline bool InputMultiline(const char* label, char* buf, unsigned int bufLen, unsigned int cx = Null, unsigned int cy = Null) {
+            return toBool(Call(mn::api_code::ControlInputMultiline, mn::toPtr(label), mn::toPtr(buf), mn::toPtr(bufLen), mn::toPtr(cx), mn::toPtr(cy)));
+        }
+
+        // 输入框-多行可调
+        // 
+        // <非线程安全>
+        // 
+        // @param label             标签，支持 ImGui ID 语法（##、###）
+        // @param buf               内容缓冲区，用于存储和读取输入文本
+        // @param bufLen            缓冲区的容量，单位为字节，包含字符串结束符 '\0'
+        // @param resize_height     高度指针，用于储存用户动态调整高度，此参数必须提供有效指针
+        // @param cx                宽度，为 Null 则自动设置
+        // @param cy                最小高度
+        // @return bool 输入内容是否发生变化
+        inline bool InputMultilineResize(const char* label, char* buf, unsigned int bufLen, unsigned int* resize_height, unsigned int cx = Null, unsigned int cy = Null) {
+            return toBool(Call(mn::api_code::ControlInputMultilineResize, mn::toPtr(label), mn::toPtr(buf), mn::toPtr(bufLen), static_cast<void*>(resize_height), mn::toPtr(cx), mn::toPtr(cy)));
+        }
+
+
+        // 复选框
+        // 
+        // <非线程安全>
+        // 
+        // @param label     标签，支持 ImGui ID 语法（##、###）
+        // @param v         复选框状态指针，true 表示选中，false 表示未选中。
+        // @return bool 复选框状态是否发生变化
+        inline bool Checkbox(const char* label, bool* v) {
+            return toBool(Call(mn::api_code::ControlCheckbox, mn::toPtr(label), static_cast<void*>(v)));
+        }
+
+
+        // 下拉选择框
+        // 
+        // <非线程安全>
+        // 
+        // @param label            标签，支持 ImGui ID 语法（##、###）
+        // @param selected_index   当前选中项的索引指针，调用后可获取或更新选中索引，-1 表示未选中，索引从 0 开始。
+        // @param items         u8 下拉选项列表，插件必须确保数组及其字符串数据在 API 返回前始终有效。
+        // @return bool 选中项是否发生改变
+        inline bool Combo(const char* label, int* selected_index, const std::vector<const char*>& items) {
+            return toBool(Call(
+                mn::api_code::ControlCombo,
+                mn::toPtr(label),
+                selected_index,
+                const_cast<void*>(static_cast<const void*>(items.data())),
+                mn::toPtr(items.size())
+            ));
+        }
+
+        // 下拉选择框
+        // 
+        // <非线程安全>
+        // 
+        // @param label            标签，支持 ImGui ID 语法（##、###）
+        // @param selected_index   当前选中项的索引指针，调用后可获取或更新选中索引，-1 表示未选中，索引从 0 开始。
+        // @param items         u8 下拉选项列表，使用 '\0' 分隔各选项，以 "\0\0" 结尾，插件必须确保数组及其字符串数据在 API 返回前始终有效。
+        // @return bool 选中项是否发生改变
+        inline bool Combo(const char* label, int* selected_index, const char* items) {
+            return toBool(Call(
+                mn::api_code::ControlCombo2,
+                mn::toPtr(label),
+                selected_index,
+                mn::toPtr(items)
+            ));
+        }
+
+
+
+
+
+    }
+
+
     // 事件
     namespace event {
 
@@ -2174,10 +2525,27 @@ namespace mn {
             // 插件事件-打开选项
             // 当用户点击插件选项按钮时触发。
             // 
-            // 仅当插件已启用且已订阅此事件时，选项按钮才可用。
+            // [i] 仅当插件已启用且已订阅此事件时，选项按钮才可用。
+            // [i] 此事件仅通知插件选项按钮被点击，不会自动切换至设置页面 (Plugin_SettingsPageRender)
+            // [i] 若同时订阅了 Plugin_SettingsPageRender 事件，可通过 mn::plugin::OpenSettingPage() 主动打开自身设置页面。
             // 
             // callback = PFN_VOID
             Plugin_OpenOption = 1203,
+
+            // 插件事件-设置页面渲染
+            // 当用户切换至该插件对应的设置页面 Tab 时触发，用于渲染插件设置界面。
+            // 
+            // [i]  仅当插件已启用且已订阅此事件时，对应的设置页面 Tab 才会显示。
+            // [!!] 设置页面处于活动状态期间，每帧均会调用一次回调（约等于应用程序帧率）。
+            // [i]  插件负责在回调中绘制设置页面的全部 UI 内容。
+            // [!!] 回调在主线程执行，请勿执行耗时操作或阻塞当前线程。
+            // [!!] 回调仅用于 UI 绘制，不应在其中执行阻塞式等待或长时间任务。
+            // 
+            // [i]  可通过 mn::plugin::OpenSettingPage() 主动打开自身设置页面。
+            // 
+            // 
+            // callback = PFN_VOID
+            Plugin_SettingsPageRender = 1204,
 
 
             #pragma endregion

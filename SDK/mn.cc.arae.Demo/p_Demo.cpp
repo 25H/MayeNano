@@ -570,7 +570,164 @@ void _MN_Event_Disable(){
     //std::cout << "MN_Event: Disable" << std::endl;
 }
 void _MN_Event_OpenOption(){
-    //std::cout << "MN_Event: OpenOption" << std::endl;
+    std::cout << "MN_Event: OpenOption" << std::endl;
+
+    // 打开自身设置页面
+    mn::plugin::OpenSettingPage();
+}
+
+// 设置页面渲染
+void _MN_Event_SettingsPageRender() {
+
+    mn::control::setting::Title(0, "标题标题-1");
+    mn::control::setting::Title(1, "标题标题-2");
+    mn::control::setting::Title(2, "标题标题-3");
+    mn::control::setting::Title(1, "标题标题-4");
+    mn::control::setting::Title(0, "标题标题-5");
+
+
+    static std::string buf(100, '\0'); // 仅共测试使用，生成环境请勿使用此方法
+
+    if (mn::control::setting::Input({
+        .indent = 0,
+        .isRestart = false,
+        .tip = "tiptip",
+
+        .name = "Input1",
+        .hint = "hint",
+
+        .buf = buf.data(),
+        .bufLen = static_cast<unsigned int>(buf.capacity() + 1),
+        })) {
+        std::cout << "input change: [" << buf << "]" << std::endl;
+    }
+    if (mn::control::setting::Input({
+        .indent = 1,// 缩进一级
+        .isRestart = true,
+        .name = "Input2",
+        .buf = buf.data(),
+        .bufLen = static_cast<unsigned int>(buf.capacity() + 1),
+        })) {
+        std::cout << "input change: [" << buf << "]" << std::endl;
+    }
+
+
+    static bool v = false;// 仅共测试使用，生成环境请勿使用此方法
+    if (mn::control::setting::Checkbox({
+        .indent = 0,
+        .isRestart = false,
+        .tip = "tiptip",
+        .name = "Checkbox",
+        .v = &v
+        })) {
+        std::cout << "checkbox change: [" << (v ? "true" : "false") << "]" << std::endl;
+    }
+
+    static int selected_index = -1;// 仅共测试使用，生成环境请勿使用此方法
+    if (mn::control::setting::Combo({
+        .indent = 0,
+        .isRestart = false,
+        .tip = "tiptip",
+        .name = "Combo1",
+        },
+        &selected_index,
+        {
+            "item-1",
+            "item-2",
+            "item-3",
+            "item-4",
+            "item-5",
+        })) {
+        std::cout << "combo change: [" << selected_index << "]" << std::endl;
+    }
+
+    if (mn::control::setting::Combo({
+        .indent = 0,
+        .isRestart = false,
+        .tip = "tiptip",
+        .name = "Combo2",
+        },
+        &selected_index,
+        "item-11\0item-22\0item-33\0item-44\0item-55\0\0")) {
+        std::cout << "combo change: [" << selected_index << "]" << std::endl;
+    }
+
+
+    static int current_val = 50;// 仅共测试使用，生成环境请勿使用此方法
+    if (mn::control::setting::Slider({
+        .indent = 0,
+        .isRestart = false,
+        .tip = "tiptip",
+        .name = "Slider",
+        .current_val = &current_val,
+        .min = 0,
+        .max = 100,
+        .format = "%d",
+        })) {
+        std::cout << "slider change: [" << current_val << "]" << std::endl;
+    }
+
+    // -----------------------------------------------------------------------------------
+    // 通用控件
+
+    // 开启新行，以便绘制通用控件
+    mn::control::setting::NewRow(0);
+
+    if (mn::control::Button("Button##btn-1")) {
+        std::cout << "click: btn-1" << std::endl;
+    }
+    mn::control::SameLine();
+    if (mn::control::Button("Button2##btn-2")) {
+        std::cout << "click: btn-2" << std::endl;
+    }
+
+    mn::control::setting::NewRow(1);
+    mn::control::Button("Button##btn-3");
+    mn::control::Button("Button2##btn-4");
+
+    mn::control::setting::NewRow(0);
+    mn::control::Text("abcd-123-abcd-123-abcd-123-abcd-123-abcd-123-abcd-123-abcd-123-abcd-123-abcd-123");
+    mn::control::NewLine();
+    mn::control::TextWrap("abcd-123-abcd-123-abcd-123-abcd-123-abcd-123-abcd-123-abcd-123-abcd-123-abcd-123");
+
+    if (mn::control::Input("##Input", Null, buf.data(), static_cast<unsigned int>(buf.capacity() + 1))) {
+        std::cout << "input change: [" << buf << "]" << std::endl;
+    }
+
+    static std::string bufml(200, '\0'); // 仅共测试使用，生成环境请勿使用此方法
+    if (mn::control::InputMultiline("##InputMultiline", bufml.data(), static_cast<unsigned int>(bufml.capacity() + 1), 400, 100)) {
+        std::cout << "InputMultiline change: [" << bufml << "]" << std::endl;
+    }
+
+    static unsigned int height = 100; // 仅共测试使用，生成环境请勿使用此方法
+    if (mn::control::InputMultilineResize("##InputMultilineResize", bufml.data(), static_cast<unsigned int>(bufml.capacity() + 1), &height, 420, 0)) {
+        std::cout << "InputMultiline change: [" << bufml << "]" << std::endl;
+    }
+
+    if (mn::control::Checkbox("Checkbox##cba", &v)) {
+        std::cout << "checkbox change: [" << (v ? "true" : "false") << "]" << std::endl;
+    }
+
+    if (mn::control::Combo("##combo1", &selected_index,
+        {
+            "item-1",
+            "item-2",
+            "item-3",
+            "item-4",
+            "item-5",
+        })) {
+        std::cout << "combo change: [" << selected_index << "]" << std::endl;
+    }
+    if (mn::control::Combo("##combo2", &selected_index, "item-11\0item-22\0item-33\0item-44\0item-55\0\0")) {
+        std::cout << "combo change: [" << selected_index << "]" << std::endl;
+    }
+
+
+    mn::control::setting::NewRow(0);
+    mn::control::Dummy(0, 100);// 纵向占位100
+    mn::control::Button("Button##btn-5", 120, 35);
+    mn::control::SameLine();
+    mn::control::Button("Button##btn-6", 120, 35);
 }
 
 
@@ -1144,16 +1301,17 @@ void _MN_Event_WinMain_EndMoveSize(const mn::RECT* rect) {
 }
 
 
-
-
 void _MN_Load() {
     std::cout << "_MN_Load" << std::endl;
+
+    
 
     // 订阅事件
     mn::event::Subscribe(mn::event::type::Plugin_LoadComplete, _MN_Event_LoadComplete);                     // 插件事件-所有插件加载完成
     mn::event::Subscribe(mn::event::type::Plugin_Enable, _MN_Event_Enable);                                 // 插件事件-被启用
     mn::event::Subscribe(mn::event::type::Plugin_Disable, _MN_Event_Disable);                               // 插件事件-被禁用
     mn::event::Subscribe(mn::event::type::Plugin_OpenOption, _MN_Event_OpenOption);                         // 插件事件-打开选项
+    mn::event::Subscribe(mn::event::type::Plugin_SettingsPageRender, _MN_Event_SettingsPageRender);         // 插件事件-设置页面渲染
 
     mn::event::Subscribe(mn::event::type::Menu_BeforeOpen, _MN_Event_MenuBeforeOpen);                       // 菜单事件-菜单即将打开
     mn::event::Subscribe(mn::event::type::Menu_Create, _MN_Event_MenuCreate);                               // 菜单事件-菜单创建
@@ -1237,7 +1395,6 @@ void _MN_Load() {
 
                 if (msg.wParam == 1002) {
                     //
-
                 }
 
                 if (msg.wParam == 1051) {
